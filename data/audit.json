@@ -1,15 +1,17 @@
 {
+  "no_overlap": true,
+  "unique_locations": 175216,
   "tasks": {
-    "cover": 4991,
-    "mask": 128605,
-    "search": 4790
+    "cover": 6351,
+    "mask": 162874,
+    "search": 5991
   },
-  "rows": 138386,
-  "regions": 32,
-  "windows": 32,
+  "rows": 175216,
+  "regions": 42,
+  "windows": 42,
   "min_dist_km": {
-    "train_val": 279.523,
-    "train_test": 539.829,
-    "val_test": 514.658
+    "train_val": 266.108,
+    "train_test": 107.121,
+    "val_test": 239.426
   }
 }

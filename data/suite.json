@@ -1,5 +1,5 @@
 {
-  "suite": "RSBench-4.0",
+  "suite": "RSBench-5.0",
   "status": "locked",
   "margin": 1,
   "guard": 5,
@@ -15,7 +15,7 @@
       "scenario": "region",
       "dataset": "WC2021",
       "manifest": "cover.csv",
-      "sha256": "e639e4f42d7c1e7ec6bc149156b97bdd735d3373390b1b44d55c93dd2c44051e",
+      "sha256": "daa607b0ca8c7cd0cfe311f73b90d1cc88cc6f91ef506c1da5ffb685065b486f",
       "title": "地物分类",
       "labels": [
         "树木",
@@ -31,7 +31,7 @@
       "scenario": "region",
       "dataset": "WC2021",
       "manifest": "mask.csv",
-      "sha256": "e9de84fb625e461e6e534e4eb068a781d9b5d4c9d15fca372f4d9a6e0d8e655e",
+      "sha256": "9f5678851d2c676674bf81ba5a9e4b1819fc6fd9b51a754d4cdc1afeff9042b9",
       "title": "语义分割",
       "labels": [
         "树木",
@@ -47,7 +47,7 @@
       "scenario": "region",
       "dataset": "WC2021",
       "manifest": "search.csv",
-      "sha256": "99a36d1888e46fce4b72105cf0ae84ad824083a6c538ab349cac4fa8df66b91e",
+      "sha256": "f8f8453141566ac11defabd32453b8110d255c81e66c965ed23392e243cea8e8",
       "title": "语义检索",
       "labels": [
         "树木",
@@ -57,5 +57,11 @@
         "永久水体"
       ]
     }
-  ]
+  ],
+  "files": {
+    "points.csv": "a7f848112ae4de56075c87fae5987d4e826be5bd1a693a638a101a0f7c21dcd4",
+    "regions.csv": "c2ee3118fba5cecc52eb10fa445f0491f5ef005b7aac38c18a04c9b0e1227118",
+    "regions.geojson": "8d7b3f08f98ec7c7d2b9fa8e5a0c54f45f77659cc6300c4dc0147142ba9a7f0a",
+    "selection.json": "63852b570bd4f4b747de2c26d7b449095b212211ed90bde3b4f22098f407167d"
+  }
 }

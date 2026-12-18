@@ -1,0 +1,67 @@
+{
+  "suite": "RSBench-5.0",
+  "status": "locked",
+  "margin": 1,
+  "guard": 5,
+  "weights": {
+    "cover": 0.4,
+    "mask": 0.3,
+    "search": 0.3
+  },
+  "tasks": [
+    {
+      "name": "cover",
+      "kind": "classification",
+      "scenario": "region",
+      "dataset": "WC2021",
+      "manifest": "cover.csv",
+      "sha256": "daa607b0ca8c7cd0cfe311f73b90d1cc88cc6f91ef506c1da5ffb685065b486f",
+      "title": "地物分类",
+      "labels": [
+        "树木",
+        "灌草",
+        "耕地",
+        "建成区",
+        "永久水体"
+      ]
+    },
+    {
+      "name": "mask",
+      "kind": "segmentation",
+      "scenario": "region",
+      "dataset": "WC2021",
+      "manifest": "mask.csv",
+      "sha256": "9f5678851d2c676674bf81ba5a9e4b1819fc6fd9b51a754d4cdc1afeff9042b9",
+      "title": "语义分割",
+      "labels": [
+        "树木",
+        "灌草",
+        "耕地",
+        "建成区",
+        "永久水体"
+      ]
+    },
+    {
+      "name": "search",
+      "kind": "retrieval",
+      "scenario": "region",
+      "dataset": "WC2021",
+      "manifest": "search.csv",
+      "sha256": "f8f8453141566ac11defabd32453b8110d255c81e66c965ed23392e243cea8e8",
+      "title": "语义检索",
+      "labels": [
+        "树木",
+        "灌草",
+        "耕地",
+        "建成区",
+        "永久水体"
+      ]
+    }
+  ],
+  "files": {
+    "points.csv": "a7f848112ae4de56075c87fae5987d4e826be5bd1a693a638a101a0f7c21dcd4",
+    "regions.csv": "c2ee3118fba5cecc52eb10fa445f0491f5ef005b7aac38c18a04c9b0e1227118",
+    "regions.geojson": "8d7b3f08f98ec7c7d2b9fa8e5a0c54f45f77659cc6300c4dc0147142ba9a7f0a",
+    "selection.json": "63852b570bd4f4b747de2c26d7b449095b212211ed90bde3b4f22098f407167d"
+  }
+}

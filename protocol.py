@@ -38,42 +38,6 @@ def crosscheck(r,t,seen):
             check(seen.setdefault(key,row['split'])==row['split'],'cross-task split leakage: '+str(key))
         key=('block_region',row['block'])
         check(seen.setdefault(key,row['region'])==row['region'],'ambiguous block: '+str(key))
-def compile_recipe(recipe,out,lock=False):
-    c=json.loads(recipe.read_text(encoding='utf-8-sig'))
-    c['status']='locked' if lock else 'development'
-    validate(c)
-    check(not out.exists(),'new output directory required')
-    seen={}
-    for t in c['tasks']:
-        path=recipe.parent/t['manifest']
-        ids,tr,te,g,y=manifest(path,t)
-        r=rows(path)
-        crosscheck(r,t,seen)
-        if 'labels' in t:check(len(t['labels'])==len(set(y)),'class dictionary mismatch')
-        print(t['name'],len(ids),int(tr.sum()),int(te.sum()))
-    out.mkdir(parents=True)
-    for t in c['tasks']:
-        raw=recipe.parent/t['manifest']
-        r=rows(raw)
-        t['manifest']=t['name']+'.csv'
-        p=out/t['manifest']
-        p.write_bytes(raw.read_bytes())
-        t['sha256']=digest(p)
-        for suffix,fields,part in [('_inputs',['id','split','block','region','year','lon','lat','first_year'],r),
-                                  ('_trainval',['id','split','label'],[x for x in r if x['split']!='test'])]:
-            with (out/(t['name']+suffix+'.csv')).open('w',encoding='utf8',newline='') as h:
-                w=csv.DictWriter(h,fieldnames=fields,extrasaction='ignore')
-                w.writeheader()
-                for x in part:
-                    if suffix=='_inputs':
-                        x['first_year']=x.get('first_year') or x['year']
-                    w.writerow(x)
-    p=out/'suite.json'
-    p.write_bytes(json.dumps(c,ensure_ascii=False,indent=2).encode('utf8'))
-    (out/'suite.sha256').write_text(digest(p),encoding='ascii')
-    print(p,digest(p))
-
-
 def manifest(path,t):
     r=rows(path)
     ids,s,g,region=map(lambda k:column(r,k),['id','split','block','region'])
@@ -92,12 +56,3 @@ def manifest(path,t):
     y=y.astype(int)
     check(len(set(g[te]))>=2,'need multiple test blocks')
     return ids,tr,te,g,y
-
-
-if __name__=='__main__':
-    p=argparse.ArgumentParser()
-    p.add_argument('recipe',type=Path)
-    p.add_argument('out',type=Path)
-    p.add_argument('--lock',action='store_true')
-    a=p.parse_args()
-    compile_recipe(a.recipe,a.out,a.lock)

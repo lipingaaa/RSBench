@@ -1,43 +1,42 @@
-"""Offline acceptance tests on the bundled reference data."""
-import sys
+"""Offline checks for one fixed edition, including malformed submissions."""
 from pathlib import Path
+import sys,csv,json
 from tempfile import TemporaryDirectory
 from demo import create
-root=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(root))
-from score import run, threadpool_limits, np
-from protocol import match
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from score import run, threadpool_limits,np,submission
 from metrics import measure,verdict
-from rank import rank
 
-def rejects(fn,needle):
+def reject(fn,message):
     try:fn()
-    except ValueError as error:
-        assert needle in str(error),error
+    except ValueError as e:
+        assert message in str(e),e
         return
-    raise AssertionError('missing validation: '+needle)
+    raise AssertionError('accepted invalid submission')
 
-config=root/'data/suite.json'
+cfg=Path('data/suite.json')
 with TemporaryDirectory() as tmp,threadpool_limits(limits=1):
     d=Path(tmp)
-    v=d/'vectors'
-    create(v,root/'data')
-    def score(a,b,name):
-        return run(config,v/a if a else None,v/b,d/name)
-    model=score('constant','location','model')
-    ds=score('complete','gap','dataset')
-    single=score(None,'complete','single')
-    assert abs(model['summary']['candidate']-single['summary']['candidate'])<1e-9
-    assert ds['tasks']['cover']['quality']['test']['valid']==1356
-    assert ds['tasks']['mask']['quality']['nonfinite']==4049
-    assert ds['summary']['candidate']<ds['summary']['base']
-    assert score('location','location','same')['summary']['interval']==[0.,0.]
-    rejects(lambda:score('location','complete','mix'),'cannot compare')
-    rejects(lambda:rank([d/'model',d/'dataset'],d/'bad.csv'),'不可混排')
-    rejects(lambda:match(['a','b'],['a','a'],np.array([1,2])),'duplicate')
-    m=(None,None,np.ones(4,bool),np.array([1,2,3,4]),np.array([0,1,0,1]))
-    for kind in ('retrieval','classification','segmentation'):
-        for p,target in [(m[-1],100),(np.full(4,-1),0)]:
-            assert measure(m,p,dict(kind=kind),np.ones((1,4)))[0][0]==target
+    create(d/'vec')
+    a,b=d/'vec/constant',d/'vec/location'
+    single=run(cfg,None,b,d/'single')
+    with np.load(b/'vectors.npz') as vectors:
+        x,ids=vectors['X'],vectors['id']
+    expected=set(ids)
+    np.savez_compressed(a/'vectors.npz',id=ids[::-1],X=x[::-1])
+    same=run(cfg,a,b,d/'same')
+    assert same['summary']['interval']==[0.,0.]
+    assert single['summary']['candidate']==same['summary']['candidate']
+    for z,y,error in [(ids[:-1],x[:-1],'missing'),(np.repeat(ids[0],len(ids)),x,'duplicate'),(ids,x*0,'invalid'),(ids,x*np.nan,'invalid')]:
+        np.savez(a/'vectors.npz',id=z,X=y)
+        reject(lambda:submission(a,expected),error)
+    card=json.loads((b/'entry.json').read_text())
+    card['year']=2020
+    (b/'entry.json').write_text(json.dumps(card))
+    reject(lambda:submission(b,expected),'2021')
+    m=(None,None,np.ones(4,bool),np.arange(4),np.array([0,1,0,1]))
+    for kind in ['classification','segmentation','retrieval']:
+        for pred,target in [(m[-1],100),(1-m[-1],0)]:
+            assert measure(m,pred,dict(kind=kind),np.ones((1,4)))[0][0]==target
     assert verdict(2,1,3,True,True,1)=='局部退化需复核'
     print('PASS')

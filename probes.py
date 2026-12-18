@@ -1,39 +1,41 @@
-"""Two evaluation objects share the same frozen readouts."""
+"""Fixed probes on one aligned embedding dataset."""
 import json
 from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
-from protocol import check, match
+from protocol import check, digest
 
 SEED = 42
 
-def submission(folder):
-    meta = json.loads((folder/'entry.json').read_text(encoding='utf-8-sig'))
-    check(meta.get('track') in ('model','dataset'), 'track must be model or dataset')
-    fields = ['name','version','source']
-    if meta['track']=='model':
-        fields += ['input_id','checkpoint']
-    else:
-        fields += ['grid','encoding']
-    for key in fields:
-        check(isinstance(meta.get(key),str) and meta[key].strip(), 'missing metadata: '+key)
-    return meta
+def submission(folder,expected):
+    meta=json.loads((folder/'entry.json').read_text(encoding='utf-8-sig'))
+    for key in ['name','version','source','grid','encoding']:
+        check(isinstance(meta.get(key),str) and meta[key].strip(),'missing field: '+key)
+    check(meta.get('year')==2021,'expected a 2021 embedding product')
+    check('track' not in meta,'remove obsolete track field; only embedding datasets are accepted')
+    path=folder/'vectors.npz'
+    with np.load(path,allow_pickle=False) as f:
+        ids,x=f['id'],f['X']
+    check(ids.ndim==1 and ids.dtype.kind=='U','id must be a Unicode vector')
+    check(x.ndim==2 and x.shape[1]>0 and x.dtype.kind in 'iuf','expected numeric X[N,D]')
+    index={key:i for i,key in enumerate(ids.tolist())}
+    check(len(index)==len(ids)==len(x)==len(expected) and index.keys()==expected,'missing, extra or duplicate IDs')
+    valid=np.isfinite(x).all(axis=1)&np.any(x!=0,axis=1)
+    if not valid.all():
+        raise ValueError(f'{folder}: {int((~valid).sum())} invalid rows. Full coverage required. First: {ids[~valid][0]}')
+    return meta,index,x,digest(path)
 
-def infer(path,m,kind,track):
+def infer(entry,m,kind):
     ids,tr,te,groups,y=m
-    with np.load(path,allow_pickle=False) as d:
-        check(d['id'].ndim==1 and d['X'].ndim==2 and d['X'].shape[1]>0,'expected id[N], X[N,D]')
-        check(d['X'].dtype.kind in 'iuf','numeric embeddings required')
-        x=match(ids,d['id'].astype(str),d['X']).astype(float)
+    _,index,matrix,_=entry
+    x=matrix[[index[k] for k in ids]].astype(float)
     finite=np.isfinite(x).all(axis=1)
     zero=finite & ~np.any(x!=0,axis=1)
     valid=finite & ~zero
-    if track=='model':
-        check(valid.all(),f'{path}: frozen model must provide every finite, nonzero vector')
     train=tr & valid
     test=te & valid
-    check(set(y[train])==set(y),f'{path}: missing training classes after invalid rows removed')
+    check(set(y[train])==set(y),'missing training classes')
     q=dict(dimension=int(x.shape[1]),total=len(ids),nonfinite=int((~finite).sum()),zero=int(zero.sum()))
     for field,mask in [('train',tr),('val',~(tr|te)),('test',te)]:
         q[field]=dict(n=int(mask.sum()),valid=int(valid[mask].sum()),coverage=float(valid[mask].mean()))

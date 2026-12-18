@@ -1,0 +1,44 @@
+{
+  "fixed_test": [
+    "北京",
+    "湖北",
+    "黑龙江"
+  ],
+  "inset": 64,
+  "proposals": 48048,
+  "geographic_candidates": 7488,
+  "feasible": 6860,
+  "winner": 153,
+  "mean_tv": 0.028913003773541966,
+  "strata": [
+    "urban",
+    "land"
+  ],
+  "splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "provinces": [
+    10,
+    4,
+    7
+  ],
+  "zones": [
+    7,
+    4,
+    7
+  ],
+  "max_segmentation_share": 0.85,
+  "min_regions_per_class": 3,
+  "min_records_per_class": [
+    30,
+    200,
+    30
+  ],
+  "tasks": [
+    "cover",
+    "mask",
+    "search"
+  ]
+}
