@@ -1,0 +1,8 @@
+{
+  "track": "dataset",
+  "name": "Embedding-A",
+  "version": "2021-v1",
+  "source": "annual-release-2021",
+  "grid": "10 m",
+  "encoding": "float32"
+}

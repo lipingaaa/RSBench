@@ -9,16 +9,16 @@ gis=Path('GIS')
 gis.mkdir(exist_ok=True)
 def rows(p):return list(csv.DictReader(open(d/p,encoding='utf8')))
 features=[]
-for t in ['cover','mask','search','loss','height']:
-    src={'loss':'loss','height':'dem'}.get(t,'wc')
+for t in ['cover','mask','search']:
+    src='wc'
     grouped={}
     for r in rows(t+'.csv'):grouped.setdefault(r['region'],[]).append(r)
     for reg,sub in grouped.items():
         with np.load(Path('source/tiles')/(reg+'_'+src+'.npz')) as q:
             transform=Affine(*q['transform'])
         i,j=np.array([[r['row'],r['col']] for r in sub],int).T
-        v=np.array([r['label'] for r in sub],dtype='float32' if t=='height' else 'uint8')
-        nodata=-9999 if t=='height' else 255
+        v=np.array([r['label'] for r in sub],dtype='uint8')
+        nodata=255
         a=np.full((i.max()-i.min()+1,j.max()-j.min()+1),nodata,dtype=v.dtype)
         a[i-i.min(),j-j.min()]=v
         assert np.sum(a!=nodata)==len(v)

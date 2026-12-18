@@ -20,15 +20,14 @@ for t in c['tasks']:
     counts[t['name']]=len(rows)
     for split in xyz:
         sub=[r for r in rows if r['split']==split]
-        if t['kind']!='regression':
-            assert set(r['label'] for r in sub)==set(r['label'] for r in rows)
+        assert set(r['label'] for r in sub)==set(r['label'] for r in rows)
         lon,lat=np.radians(np.array([[r['lon'],r['lat']] for r in sub],float)).T
         xyz[split].append(np.c_[np.cos(lat)*np.cos(lon),np.cos(lat)*np.sin(lon),np.sin(lat)])
         for r in sub:
             assert seen.setdefault(r['region'],split)==split
     for reg in set(r['region'] for r in rows):
         sub=[r for r in rows if r['region']==reg]
-        k={'height':'dem','loss':'loss'}.get(t['name'],'wc')
+        k='wc'
         with np.load(Path('source/tiles')/(reg+'_'+k+'.npz')) as tile:
             a,b,x,dd,e,y=tile['transform']
             i,j=np.array([[r['row'],r['col']] for r in sub],int).T
@@ -37,9 +36,6 @@ for t in c['tasks']:
                 lut=np.full(256,-1)
                 lut[[10,20,30,40,50,80]]=[0,1,1,2,3,4]
                 z=lut[z]
-            if k=='loss':
-                assert set(z)<={0,21}
-                z=z==21
             np.testing.assert_allclose(z,[float(r['label']) for r in sub],atol=.00051,rtol=0)
             for field,coord in [('lon',x+(j+.5)*a),('lat',y+(i+.5)*e)]:
                 np.testing.assert_allclose(coord,[float(r[field]) for r in sub],atol=1e-9,rtol=0)

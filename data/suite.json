@@ -1,14 +1,12 @@
 {
-  "suite": "RSBench-3.0",
+  "suite": "RSBench-4.0",
   "status": "locked",
   "margin": 1,
   "guard": 5,
   "weights": {
-    "cover": 0.2,
-    "mask": 0.2,
-    "search": 0.1,
-    "loss": 0.3,
-    "height": 0.2
+    "cover": 0.4,
+    "mask": 0.3,
+    "search": 0.3
   },
   "tasks": [
     {
@@ -58,29 +56,6 @@
         "建成区",
         "永久水体"
       ]
-    },
-    {
-      "name": "loss",
-      "kind": "change",
-      "scenario": "region",
-      "dataset": "GFC",
-      "manifest": "loss.csv",
-      "sha256": "254813ea816040cce0cb0421429aa39d04cf600eccd1857c0d3da36210e88b24",
-      "title": "树冠损失",
-      "labels": [
-        "未记录损失",
-        "2021 损失"
-      ]
-    },
-    {
-      "name": "height",
-      "kind": "regression",
-      "scenario": "region",
-      "dataset": "GLO30",
-      "manifest": "height.csv",
-      "sha256": "1ffd28780d869e2a3174b343d11bd854c8bb8bf685ea7e64bbb570d63e0cb3eb",
-      "title": "地表高程",
-      "unit": "米"
     }
   ]
 }

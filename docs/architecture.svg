@@ -1,46 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 644" width="1080" height="644" role="img" aria-labelledby="title desc">
-<title id="title">RSBench 跨区域评测流程</title>
-<desc id="desc">区域划分和冻结协议确定样本。栅格取样或直接提交嵌入后经固定探针产生预测，外部小模型可直接提交预测。按同一套参考标签评分，生成成绩单、版本比较和同协议榜单。</desc>
-<defs>
-  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#517589"/></marker>
-  <style>
-    text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#15354b;font-size:19px}
-    .head{font-size:23px;font-weight:700}.note{fill:#3e5c72;font-size:17px}
-    .section{font-size:17px;font-weight:700;letter-spacing:1px;fill:#087467;text-anchor:start}
-    .tie{stroke:#517589;stroke-width:2.4;fill:none;marker-end:url(#arrow)}
-    .panel{fill:#fff;stroke:#b8cdd7;stroke-width:1.5}
-    .light{fill:#fff}.code{font-size:17px;fill:#a6e8db}
-  </style>
-</defs>
-<rect width="1080" height="644" rx="18" fill="#f4f8fa"/>
-<text x="36" y="39" class="section">01　确定评测范围</text>
-<rect x="36" y="55" width="1008" height="78" rx="12" fill="#16374d"/>
-<text x="205" y="89" class="head light">数据与参考标签</text><text x="205" y="115" class="code">地区 · 年份 · 空间块</text>
-<text x="372" y="102" class="light">→</text>
-<text x="540" y="89" class="head light">区域独立划分</text><text x="540" y="115" class="code">训练 / 验证 / 测试</text>
-<text x="708" y="102" class="light">→</text>
-<text x="875" y="89" class="head light">冻结协议与样本 ID</text><text x="875" y="115" class="code">suite.json · SHA-256</text>
-<path class="tie" d="M540 133V181"/>
-<text x="36" y="166" class="section">02　选择模型接入方式</text>
-<rect class="panel" x="36" y="185" width="310" height="90" rx="12"/>
-<text x="191" y="220" class="head">年度嵌入 GeoTIFF</text><text x="191" y="252" class="note">按坐标取样 · tools/sample.py</text>
-<path d="M346 230H386" class="tie"/>
-<rect class="panel" x="390" y="185" width="300" height="90" rx="12"/>
-<text x="540" y="220" class="head">嵌入矩阵 NPZ</text><text x="540" y="252" class="note">全部样本 · id 与 X</text>
-<rect class="panel" x="734" y="185" width="310" height="90" rx="12"/>
-<text x="889" y="220" class="head">外部小模型预测 CSV</text><text x="889" y="252" class="note">仅测试集 · id 与 pred</text>
-<path class="tie" d="M540 275V306"/><path class="tie" d="M889 275V306"/>
-<rect x="36" y="310" width="654" height="75" rx="12" fill="#d8f1eb"/>
-<text x="363" y="341" class="head">线性探针 linear　或　随机森林 forest</text>
-<text x="363" y="369" class="note">检索直接计算向量余弦相似度</text>
-<rect x="734" y="310" width="310" height="75" rx="12" fill="#fce9cb"/>
-<text x="889" y="341" class="head">应用榜 application</text><text x="889" y="369" class="note">跳过探针训练，直接核对预测</text>
-<path class="tie" d="M363 385V429"/><path class="tie" d="M889 385V429"/>
-<text x="36" y="417" class="section">03　按协议分别计分</text>
-<rect x="36" y="433" width="1008" height="85" rx="12" fill="#086c64"/>
-<g class="head"><text x="137" y="468" class="light">分类 · 20 分</text><text x="339" y="468" class="light">分割 · 20 分</text><text x="540" y="468" class="light">检索 · 10 分</text><text x="741" y="468" class="light">损失 · 30 分</text><text x="943" y="468" class="light">高程 · 20 分</text></g>
-<text x="137" y="498" class="code">Macro F1</text><text x="339" y="498" class="code">mIoU</text><text x="540" y="498" class="code">Top-1</text><text x="741" y="498" class="code">正类 F1</text><text x="943" y="498" class="code">归一化 MAE</text>
-<path class="tie" d="M540 518V552"/>
-<rect x="36" y="556" width="1008" height="60" rx="12" class="panel"/>
-<text x="540" y="594" class="head">单模型成绩单　　 /　　 新旧版本差值与退化检查　　 /　　 同协议排行榜</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" role="img" aria-labelledby="t">
+<title id="t">RSBench 4.0 双榜评测。冻结模型与现成嵌入产品使用相同的参考样本与任务，分别在各自榜单中比较。</title>
+<style>
+text{font:20px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#18394b;text-anchor:middle}
+.h{font-size:25px;font-weight:bold}.s{font-size:18px;fill:#476073}.white{fill:white}
+</style>
+<rect width="1080" height="580" fill="#f2f6f8" rx="18"/>
+<rect x="24" y="22" width="504" height="176" rx="14" fill="#d8f3ec"/>
+<rect x="552" y="22" width="504" height="176" rx="14" fill="#e1ebfb"/>
+<text x="276" y="65" class="h">A　遥感地理嵌入大模型</text>
+<text x="804" y="65" class="h">B　嵌入向量数据集</text>
+<text x="276" y="105">同源影像 · 相同预处理 · 冻结编码器</text>
+<text x="804" y="105">年度 GeoTIFF · 预提取向量</text>
+<text x="276" y="143" class="s">按样本位置提取特征</text><text x="276" y="172" class="s">检查输入约定与向量完整性</text>
+<text x="804" y="143" class="s">按地理坐标采样</text><text x="804" y="172" class="s">检查有效覆盖、缺测与重复</text>
+<g stroke="#637f8b" stroke-width="3" fill="none"><path d="M276 198v39m-9-10 9 10 9-10M804 198v39m-9-10 9 10 9-10M276 398v39m-9-10 9 10 9-10M804 398v39m-9-10 9 10 9-10"/></g>
+<rect x="24" y="243" width="1032" height="155" rx="13" fill="#14384b"/>
+<text x="540" y="282" class="white h">统一基准　·　32 个区域　·　2021 年　·　按区域留出</text>
+<path d="M60 303H1020" stroke="#58808c"/>
+<text x="201" y="340" class="white">地物分类　40 分</text><text x="201" y="374" style="fill:#b2dedc">线性探针 · Macro F1</text>
+<text x="540" y="340" class="white">局部分割　30 分</text><text x="540" y="374" style="fill:#b2dedc">逐像元线性探针 · mIoU</text>
+<text x="879" y="340" class="white">语义检索　30 分</text><text x="879" y="374" style="fill:#b2dedc">余弦近邻 · Top-1</text>
+<rect x="24" y="445" width="504" height="111" rx="13" fill="#076c60"/>
+<rect x="552" y="445" width="504" height="111" rx="13" fill="#265886"/>
+<text x="276" y="488" class="white h">模型榜</text><text x="276" y="526" class="white">比较编码器版本的表征能力</text>
+<text x="804" y="488" class="white h">数据集榜</text><text x="804" y="526" class="white">比较产品任务得分与区域可用性</text>
 </svg>

@@ -1,35 +1,43 @@
-"""Read-only integration checks. Temporary outputs are removed automatically."""
-import sys, tempfile, json, csv, hashlib
+"""Offline acceptance tests on the bundled reference data."""
+import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from demo import create
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from score import *
+from score import run, threadpool_limits, np
+from protocol import match
+from metrics import measure,verdict
+from rank import rank
+
+def rejects(fn,needle):
+    try:fn()
+    except ValueError as error:
+        assert needle in str(error),error
+        return
+    raise AssertionError('missing validation: '+needle)
+
 config=root/'data/suite.json'
-with tempfile.TemporaryDirectory(dir=root) as tmp,threadpool_limits(limits=1):
-    work=Path(tmp)
-    app=root/'examples/location'
-    base=root/'examples/constant'
-    perfect=work/'perfect'
-    perfect.mkdir()
-    for t in json.loads(config.read_text())['tasks']:
-        a=rows(config.parent/t['manifest'])
-        with (perfect/(t['name']+'.csv')).open('w',newline='') as h:
-            w=csv.writer(h)
-            w.writerow(['id','pred'])
-            w.writerows((r['id'],r['label']) for r in reversed(a) if r['split']=='test')
-    perfectscore=run(config,None,perfect,'application',work/'perfectscore')
-    assert perfectscore['summary']['candidate']==100
-    actual=run(config,base,app,'application',work/'actual')
-    assert abs(actual['summary']['candidate']-31.31773489854787)<1e-8
-    assert actual['summary']['decision']=='局部退化需复核'
-    zero=run(config,app,app,'application',work/'same')
-    assert zero['summary']['interval']==[0.,0.]
-    for x in [['a','a'],['a','c'],['b']]:
-        try:match(['a','b'],x,np.array([1,2]))
-        except ValueError:continue
-        raise AssertionError('accepted invalid IDs')
-    assert verdict(1,.1,2,False,True,1)=='提升'
-    assert verdict(1,0,2,False,True,1)=='证据不足'
-    assert verdict(-1,-2,-.1,False,True,1)=='退步'
+with TemporaryDirectory() as tmp,threadpool_limits(limits=1):
+    d=Path(tmp)
+    v=d/'vectors'
+    create(v,root/'data')
+    def score(a,b,name):
+        return run(config,v/a if a else None,v/b,d/name)
+    model=score('constant','location','model')
+    ds=score('complete','gap','dataset')
+    single=score(None,'complete','single')
+    assert abs(model['summary']['candidate']-single['summary']['candidate'])<1e-9
+    assert ds['tasks']['cover']['quality']['test']['valid']==1356
+    assert ds['tasks']['mask']['quality']['nonfinite']==4049
+    assert ds['summary']['candidate']<ds['summary']['base']
+    assert score('location','location','same')['summary']['interval']==[0.,0.]
+    rejects(lambda:score('location','complete','mix'),'cannot compare')
+    rejects(lambda:rank([d/'model',d/'dataset'],d/'bad.csv'),'不可混排')
+    rejects(lambda:match(['a','b'],['a','a'],np.array([1,2])),'duplicate')
+    m=(None,None,np.ones(4,bool),np.array([1,2,3,4]),np.array([0,1,0,1]))
+    for kind in ('retrieval','classification','segmentation'):
+        for p,target in [(m[-1],100),(np.full(4,-1),0)]:
+            assert measure(m,p,dict(kind=kind),np.ones((1,4)))[0][0]==target
     assert verdict(2,1,3,True,True,1)=='局部退化需复核'
     print('PASS')

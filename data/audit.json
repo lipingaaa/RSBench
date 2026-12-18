@@ -2,16 +2,14 @@
   "tasks": {
     "cover": 4991,
     "mask": 128605,
-    "search": 4790,
-    "loss": 17933,
-    "height": 20480
+    "search": 4790
   },
-  "rows": 176799,
-  "regions": 45,
-  "windows": 65,
+  "rows": 138386,
+  "regions": 32,
+  "windows": 32,
   "min_dist_km": {
-    "train_val": 252.624,
-    "train_test": 415.427,
-    "val_test": 503.054
+    "train_val": 279.523,
+    "train_test": 539.829,
+    "val_test": 514.658
   }
 }

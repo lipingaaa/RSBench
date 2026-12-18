@@ -1,0 +1,8 @@
+{
+  "track": "model",
+  "name": "Encoder-A",
+  "version": "v1",
+  "source": "S2-2021",
+  "input_id": "S2-2021-grid10m-window32-preprocess01",
+  "checkpoint": "encoder-a-v1"
+}

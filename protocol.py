@@ -2,8 +2,8 @@
 from pathlib import Path
 import json, argparse, csv, hashlib, math
 import numpy as np
-KINDS=('classification','segmentation','change','regression','retrieval')
-METRICS=dict(zip(KINDS,['Macro F1','mIoU','正类 F1','归一化 MAE','Top-1']))
+KINDS=('classification','segmentation','retrieval')
+METRICS=dict(zip(KINDS,['Macro F1','mIoU','Top-1']))
 def check(ok,msg):
     if not ok:raise ValueError(msg)
 def digest(path):
@@ -31,7 +31,6 @@ def validate(c):
     for t in ts:
         check(t['kind'] in KINDS and t['name'].isascii() and t['name'].isidentifier() and t['dataset'].strip(),'invalid task')
         check(t['scenario'] in ('region','spatial','future','joint'),'invalid scenario')
-        if t['kind']=='regression':check(t.get('unit','').strip(),'missing unit')
 def crosscheck(r,t,seen):
     for row in r:
         for field in (['block','region'] if t['scenario'] in ('region','joint') else ['block']):
@@ -61,8 +60,7 @@ def compile_recipe(recipe,out,lock=False):
         p.write_bytes(raw.read_bytes())
         t['sha256']=digest(p)
         for suffix,fields,part in [('_inputs',['id','split','block','region','year','lon','lat','first_year'],r),
-                                  ('_trainval',['id','split','label'],[x for x in r if x['split']!='test']),
-                                  ('_submit',['id','pred'],[{'id':x['id'],'pred':''} for x in r if x['split']=='test'])]:
+                                  ('_trainval',['id','split','label'],[x for x in r if x['split']!='test'])]:
             with (out/(t['name']+suffix+'.csv')).open('w',encoding='utf8',newline='') as h:
                 w=csv.DictWriter(h,fieldnames=fields,extrasaction='ignore')
                 w.writeheader()
@@ -71,7 +69,7 @@ def compile_recipe(recipe,out,lock=False):
                         x['first_year']=x.get('first_year') or x['year']
                     w.writerow(x)
     p=out/'suite.json'
-    p.write_text(json.dumps(c,ensure_ascii=False,indent=2),encoding='utf8')
+    p.write_bytes(json.dumps(c,ensure_ascii=False,indent=2).encode('utf8'))
     (out/'suite.sha256').write_text(digest(p),encoding='ascii')
     print(p,digest(p))
 
@@ -89,14 +87,9 @@ def manifest(path,t):
         check(year[tr].max()<year[va].min() and year[va].max()<year[te].min(),'time leakage')
     y=column(r,'label').astype(float)
     check(np.isfinite(y).all(),'invalid label')
-    if t['kind']!='regression':
-        check(np.array_equal(np.unique(y),np.arange(len(np.unique(y)))) and len(set(y))>1,'classes must be 0..K-1')
-        check(all(set(y[q])==set(y) for q in [tr,va,te]),'missing class in split')
-        if t['kind']=='change':
-            check(y.max()==1,'binary change only')
-        y=y.astype(int)
-    else:
-        check(np.ptp(y[tr])>0 and np.ptp(y[te])>0,'constant regression target')
+    check(np.array_equal(np.unique(y),np.arange(len(np.unique(y)))) and len(set(y))>1,'classes must be 0..K-1')
+    check(all(set(y[q])==set(y) for q in [tr,va,te]),'missing class in split')
+    y=y.astype(int)
     check(len(set(g[te]))>=2,'need multiple test blocks')
     return ids,tr,te,g,y
 

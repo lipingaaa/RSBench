@@ -1,7 +1,7 @@
 """No network. Read local annual multiband embedding GeoTIFFs."""
 from pathlib import Path
 import numpy as np
-import csv, argparse
+import csv, argparse, json
 import rasterio
 from rasterio.warp import transform
 def sample(files,rows,quant):
@@ -17,7 +17,7 @@ def sample(files,rows,quant):
             ix=np.flatnonzero(missing & (x>=b.left)&(x<b.right)&(y>b.bottom)&(y<=b.top))
             if not len(ix):continue
             data=np.ma.vstack(list(ds.sample(zip(x[ix],y[ix]),masked=True))).astype(np.float32)
-            ok=~np.ma.getmaskarray(data).any(1)&np.isfinite(data.data).all(1)
+            ok=~np.ma.getmaskarray(data).any(1)&np.isfinite(data.data).all(1)&np.any(data.data!=0,axis=1)
             v=data.data
             if quant:
                 if ds.count!=64:raise ValueError('expected 64 channels')
@@ -26,7 +26,7 @@ def sample(files,rows,quant):
             X[ix[ok]]=v[ok]
             missing[ix[ok]]=False
             if not missing.any():break
-    if missing.any():raise ValueError('missing '+str(missing.sum())+' samples, first: '+rows[np.flatnonzero(missing)[0]]['id'])
+    if X is not None:X[missing]=np.nan
     return X
 
 if __name__=='__main__':
@@ -34,14 +34,16 @@ if __name__=='__main__':
     p.add_argument('root',type=Path)
     p.add_argument('out',type=Path)
     p.add_argument('--aef-quantized',action='store_true')
-    p.add_argument('--task')
+    p.add_argument('--entry',type=Path,required=True)
     p.add_argument('--data',type=Path,default=Path('data'))
     args=p.parse_args()
-    args.out.mkdir(exist_ok=True)
-    for t in ([args.task] if args.task else sorted(p.name[:-11] for p in args.data.glob('*_inputs.csv'))):
+    card=json.loads(args.entry.read_text(encoding='utf-8-sig'))
+    if card['track']!='dataset':raise ValueError('dataset entry required')
+    args.out.mkdir(parents=True)
+    for t in sorted(p.name[:-11] for p in args.data.glob('*_inputs.csv')):
         dst=args.out/(t+'.npz')
         if dst.exists():raise FileExistsError(dst)
-        rows=list(csv.DictReader(open(args.data/(t+'_inputs.csv'))))
+        rows=list(csv.DictReader(open(args.data/(t+'_inputs.csv'),encoding='utf-8-sig')))
         groups={}
         for i,r in enumerate(rows):groups.setdefault((r['region'],r['year'],r['first_year']),[]).append(i)
         X=None
@@ -51,10 +53,11 @@ if __name__=='__main__':
                 files=sorted((folder/reg).glob('*.tif'))+sorted(folder.glob('*.tif'))
                 return sample(files,[rows[i] for i in ix],args.aef_quantized)
             z=year(last)
-            if first!=last:
-                prev=year(first)
-                z=np.hstack([prev,z,z-prev,abs(z-prev)])
-            if X is None:X=np.empty((len(rows),z.shape[1]),np.float32)
+            if z is None:continue
+            if X is None:X=np.full((len(rows),z.shape[1]),np.nan,np.float32)
+            if z.shape[1]!=X.shape[1]:raise ValueError('dimension mismatch')
             X[ix]=z
+        if X is None:raise ValueError(f'{t}: no input tiles')
         np.savez_compressed(dst,id=np.array([r['id'] for r in rows]),X=X)
         print(t,X.shape)
+    (args.out/'entry.json').write_text(json.dumps(card,ensure_ascii=False,indent=2),encoding='utf8')
