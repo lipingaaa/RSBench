@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+/run_*/
+/example_*/
+/V1/
+/V2/
+/predictions_*/
+*.zip

@@ -1,0 +1,44 @@
+{
+  "suite": "Land-1.0",
+  "margin": 1,
+  "guard": 5,
+  "weights": {
+    "cover": 0.7,
+    "search": 0.3
+  },
+  "tasks": [
+    {
+      "name": "cover",
+      "kind": "classification",
+      "dataset": "WC2021",
+      "scenario": "region",
+      "manifest": "cover.csv",
+      "title": "五类识别",
+      "labels": [
+        "树木",
+        "灌草",
+        "耕地",
+        "建成区",
+        "永久水体"
+      ],
+      "sha256": "e639e4f42d7c1e7ec6bc149156b97bdd735d3373390b1b44d55c93dd2c44051e"
+    },
+    {
+      "name": "search",
+      "kind": "retrieval",
+      "dataset": "WC2021",
+      "scenario": "region",
+      "manifest": "search.csv",
+      "title": "同类检索",
+      "labels": [
+        "树木",
+        "灌草",
+        "耕地",
+        "建成区",
+        "永久水体"
+      ],
+      "sha256": "99a36d1888e46fce4b72105cf0ae84ad824083a6c538ab349cac4fa8df66b91e"
+    }
+  ],
+  "status": "locked"
+}

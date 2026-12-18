@@ -1,0 +1,14 @@
+split,name,lon,lat
+train,AmazonWest,-63.2,-9.8
+train,Para,-52.2,-4.6
+train,Sumatra,102.1,-1.8
+train,GeorgiaUS,-83.2,32.1
+train,Cameroon,13.4,4.3
+train,Sweden,15.5,58.3
+val,Laos,103.3,18.8
+val,Peru,-74.2,-8.4
+test,Borneo,115.5,1.2
+test,MatoGrosso,-54.3,-12.5
+test,Finland,26.1,62.8
+test,Mozambique,36.4,-16.5
+test,Carolina,-78.4,35.1
